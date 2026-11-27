@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>黑影猜猜看・主日學</title>
+<style>
+:root{--bg:#fff7e0;--card:#fff;--ink:#3b2a1a;--c1:#ff6b6b;--c2:#4dabf7;--c3:#51cf66;--gold:#ffc107;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1f1a2e;--card:#2d2644;--ink:#fff3d6}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;display:flex;flex-direction:column;overflow:hidden}
+header{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:3px 8px}
+header h1{font-size:17px;margin:0;margin-right:auto}
+button,select,input{font:inherit}
+button{border:0;border-radius:12px;padding:8px 14px;font-weight:800;background:var(--gold);color:#3b2a1a;cursor:pointer}
+button:active{transform:scale(.95)}
+#timer{font-size:24px;font-weight:900;background:var(--card);border-radius:12px;padding:0 10px;min-width:90px;text-align:center}
+#timer.low{color:#e03131}
+input[type=number]{width:56px;border-radius:8px;border:2px solid var(--gold);padding:4px;background:var(--card);color:var(--ink)}
+#stage{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;padding:0 8px}
+#qno{font-weight:800;font-size:15px}
+#qno .j{background:#9775fa;color:#fff;border-radius:10px;padding:2px 10px;margin-left:8px}
+#pic{font-size:clamp(64px,21.6vh,198px);line-height:1.05;filter:brightness(0);transition:filter .3s}
+#pic svg{width:1em;height:1em;vertical-align:top}
+#pic.on{filter:none;animation:pop .7s}
+@keyframes pop{0%{transform:scale(.4) rotate(-10deg)}60%{transform:scale(1.3) rotate(6deg)}100%{transform:scale(1)}}
+#opts{display:flex;gap:3vw;margin-top:1vh;justify-content:center;width:100%}
+.opt{width:min(16vw,17vh);height:min(16vw,17vh);min-width:84px;min-height:84px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:clamp(22px,min(4.8vw,5.2vh),56px);text-align:center;white-space:nowrap;border:4px solid #fff;box-shadow:0 4px 0 rgba(0,0,0,.2);transition:.3s}
+.opt:nth-child(1){background:var(--c1)}.opt:nth-child(2){background:var(--c2)}.opt:nth-child(3){background:var(--c3)}
+.opt.ok{transform:scale(1.18);box-shadow:0 0 0 10px var(--gold),0 0 40px var(--gold)}
+.opt.no{opacity:.25;transform:scale(.85)}
+#cd{position:absolute;z-index:20;top:12%;right:6vw;transform:none;width:clamp(90px,22vh,190px);height:clamp(90px,22vh,190px);border-radius:50%;background:#fff;border:6px solid #e03131;display:flex;align-items:center;justify-content:center;font-size:clamp(56px,14vh,120px);font-weight:900;color:#e03131;box-shadow:0 6px 0 rgba(0,0,0,.2);pointer-events:none}
+#cd:empty{display:none}
+#cd.bump{animation:pop .5s}
+#ctrl{display:flex;gap:6px;padding:3px;flex-wrap:wrap;justify-content:center}
+#ctrl button{font-size:14px;padding:5px 10px}
+.bd{display:grid;grid-template-columns:repeat(13,1fr);gap:3px;padding:0 6px}
+.cell{background:var(--card);border-radius:10px;border:3px solid transparent;text-align:center;font-size:11px;line-height:1.2;font-weight:800;padding:1px;cursor:pointer;position:relative}
+.cell.sel{border-color:var(--c1);box-shadow:0 0 10px var(--c1)}
+.cell .tr{height:clamp(26px,5.5vh,56px);position:relative;border-left:3px dashed #adb5bd;margin:0 auto;width:60%}
+.cell .an{position:absolute;left:50%;transform:translateX(-50%);bottom:0;font-size:clamp(16px,2.4vw,26px);transition:bottom .5s cubic-bezier(.3,1.6,.5,1)}
+.cell .crown{position:absolute;top:-2px;left:50%;transform:translateX(-50%);font-size:14px}
+.cell .m{display:flex;justify-content:space-between}
+.cell .m button{padding:0 5px;border-radius:6px;font-size:12px;line-height:1.3}
+#ov{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;flex-direction:column;align-items:center;justify-content:center;color:#fff;z-index:9;text-align:center}
+#ov h2{font-size:clamp(32px,6vw,64px);margin:0 0 10px}
+#ov .p{font-size:clamp(28px,5vw,56px);margin:6px}
+.cf{position:fixed;top:-60px;font-size:36px;animation:fall linear forwards;z-index:10;pointer-events:none}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+.k{background:var(--card);border-radius:12px;border:3px solid transparent;text-align:center;font-weight:800;position:relative;cursor:pointer;padding:2px 0 0;user-select:none;min-width:0}
+.k.sel{border-color:var(--c1);box-shadow:0 0 10px var(--c1)}
+.k .no{display:block;font-size:12px;line-height:1.1}
+.k .sc{display:block;font-size:clamp(14px,2.2vh,20px);line-height:1.1;color:#e8590c}
+.k .ar{height:clamp(62px,15vh,125px);display:flex;align-items:flex-end;justify-content:center}
+.k .an{font-size:clamp(30px,min(4.4vw,8vh),58px);line-height:1;transform:scale(.85);transform-origin:50% 100%;transition:transform .5s cubic-bezier(.3,1.6,.5,1);display:block}
+.k .crown{position:absolute;top:-8px;right:2px;font-size:16px;display:none;z-index:2}
+.k .ar.chomp{animation:chomp .45s}
+.k .ar.shake{animation:shake .5s}
+@keyframes chomp{0%,100%{transform:scale(1)}30%{transform:scale(1.25,.8)}60%{transform:scale(.9,1.15)}}
+@keyframes shake{0%,100%{transform:rotate(0)}20%{transform:rotate(-14deg)}40%{transform:rotate(12deg)}60%{transform:rotate(-8deg)}80%{transform:rotate(5deg)}}
+.food{position:absolute;left:50%;top:18px;font-size:clamp(20px,3vw,32px);animation:food .5s ease-in forwards;z-index:3;pointer-events:none}
+@keyframes food{0%{transform:translate(-50%,-30px) scale(1.2);opacity:1}85%{transform:translate(-50%,25px) scale(.7);opacity:1}100%{transform:translate(-50%,35px) scale(.2);opacity:0}}
+.fx{position:absolute;left:50%;top:30%;font-size:22px;animation:fx .8s forwards;pointer-events:none;z-index:3}
+@keyframes fx{0%{transform:translate(-50%,0);opacity:1}100%{transform:translate(-50%,-44px);opacity:0}}
+#ctrl button.on{outline:4px solid #3b2a1a}
+#stage{flex:0 1 auto;min-height:0}
+.bd{flex:1 1 0;min-height:70px;grid-template-rows:1fr}
+.k{display:flex;flex-direction:column}
+.k .ar{height:auto;flex:1;min-height:0;align-items:center}
+.k .an{transform-origin:50% 50%}
+#stage{flex:1 1 auto}
+.bd{flex:0 0 auto;height:calc(24vh - 42px);min-height:100px;width:100%}
+.k .no{font-size:24px}
+.k .sc{font-size:clamp(28px,4.4vh,40px)}
+.k .ar{position:relative}
+.k .poo{position:absolute;right:0;bottom:0;border:0;background:#a1887f;border-radius:8px;font-size:13px;line-height:1.2;padding:1px 3px;z-index:2}
+.nav{position:absolute;bottom:6px;z-index:6;font-size:clamp(16px,3vh,26px);padding:12px 18px;border-radius:18px}
+#prev{left:3vw}#next{right:3vw}
+.an.sick{filter:sepia(1) hue-rotate(60deg) saturate(3)}
+.k .no{position:absolute;top:1px;left:6px;z-index:2}
+.k .sc{position:absolute;bottom:0;right:6px;z-index:2}
+.k .poo{left:0;right:auto}
+.pp{position:absolute;left:50%;top:55%;font-size:18px;animation:pp .9s ease-out both;pointer-events:none;z-index:3}
+@keyframes pp{0%{transform:translate(-50%,0) scale(.5);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),var(--dy)) rotate(var(--r)) scale(1.1);opacity:0}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🌟 黑影猜猜看</h1>
+  <select id="mode"><option value="seq">循序漸進模式</option><option value="rnd">隨機洗牌模式</option></select>
+  <button id="music">🎵 音樂:關</button>
+  <input id="mins" type="number" min="1" max="99" value="14" title="總分鐘數">分
+  <div id="timer">14:00</div>
+  <button id="tbtn">▶ 開始</button>
+  <input id="nkids" type="number" min="2" max="30" value="25" title="今天孩子人數">人
+  <button id="rs">🔄 重新開始</button>
+</header>
+<div id="stage">
+  <button id="prev" class="nav">⏮ 上一題</button><button id="next" class="nav">下一題 ⏭</button><div id="qno"></div>
+  <div id="cd"></div>
+  <div id="pic"></div>
+  <div id="opts"></div>
+</div>
+<div id="ctrl">
+  
+  <button id="cdb" style="background:#ff8787">⏱ 開始倒數 (空白鍵)</button>
+  <button id="rev" style="background:#69db7c">🎉 開獎 (Enter)</button>
+  
+  
+  <button id="mMulti" style="background:#b197fc">☑ 多選</button>
+  
+  <button id="batch" style="background:#74c0fc">選取全部 +1</button>
+  <button id="clr">清除選取</button>
+</div>
+<div class="bd" id="b1"></div>
+<div class="bd" id="b2" style="margin:3px 0 4px;grid-template-columns:repeat(13,1fr)"></div>
+<div id="ov"></div>
+
+<script>
+// [圖像, 正確, 誤導1, 誤導2, 耶穌題?]
+const Q0=[
+['🍍','鳳梨','仙人掌','蘿蔔'],['🐘','大象','蝴蝶','飛碟'],['🚁','直升機','蜻蜓','電風扇'],['🧔🏻','耶穌','摩西','牧羊人',1],
+['🧯','滅火器','水槍','吸塵器'],['🐫','駱駝','恐龍','長頸鹿'],['🛳️','方舟','漁船','房子'],['🧔🏻🐑','耶穌','大衛','約翰',1],
+['🍌','香蕉','月亮','蜘蛛'],['🦚','孔雀','扇子','火雞'],
+['🥦','花椰菜','大樹','蘑菇'],['🧔🏻🌊','耶穌','彼得','漁夫',1],['🦙','羊駝','長頸鹿','袋鼠'],['☂️','雨傘','披薩','摩天輪'],
+['🐟🍞','餅和魚','便當盒','釣魚箱'],['🧔🏻🐴','耶穌','國王','郵差',1],['🚜','怪手','恐龍','吊車'],['🪥','牙刷','梳子','掃把'],
+['🦔','刺蝟','榴槤','海膽'],['🧔🏻👶','耶穌','爸爸','老師',1],
+['🐱🪑','小貓','兔子','寶座'],['🐳','大魚','鯨魚','潛水艇'],['🍦','冰淇淋','火把','紅蘿蔔'],['🧔🏻✨','耶穌','天使','牧師',1],
+['🐧','企鵝','保齡球','瓶子'],['✂️','剪刀','螃蟹','眼鏡'],['🧔🏻🪨','大衛','巨人','獵人'],['🧔🏻🚪','耶穌','郵差','客人',1],
+['🚀','火箭','鉛筆','蠟燭'],['🐌','蝸牛','棒棒糖','蚊香']
+];
+const H=(x,y,r=9)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#f1c27d" stroke="#8d6e63" stroke-width="2"/>`;
+const R='fill="#f8f1e0" stroke="#8d6e63" stroke-width="2" stroke-linejoin="round"';
+const W=s=>`<svg viewBox="0 0 100 100">${s}</svg>`;
+const rays=[...Array(12)].map((_,i)=>{const a=i*Math.PI/6;return `<line x1="${50+34*Math.cos(a)}" y1="${50+34*Math.sin(a)}" x2="${50+48*Math.cos(a)}" y2="${50+48*Math.sin(a)}"/>`}).join('');
+const S={
+a:W(`<path ${R} d="M50 33L30 40 6 54 11 60 32 52 26 94H74L68 52 89 60 94 54 70 40Z"/>`+H(50,22)),
+b:W(`<path ${R} d="M50 33L34 42 28 94H72L66 42Z"/><ellipse cx="50" cy="40" rx="22" ry="9" fill="#fff" stroke="#8d6e63" stroke-width="2"/><circle cx="74" cy="36" r="6" fill="#fff" stroke="#8d6e63" stroke-width="2"/>`+H(50,22)),
+c:W(`<path ${R} d="M50 33L34 42 30 80H70L66 42Z"/>`+H(50,22)+`<path d="M0 78Q12 70 25 78T50 78T75 78T100 78V100H0Z" fill="#4dabf7"/>`),
+d:W(`<rect x="30" y="76" width="7" height="20" fill="#9c7a5b"/><rect x="62" y="76" width="7" height="20" fill="#9c7a5b"/><ellipse cx="50" cy="70" rx="28" ry="13" fill="#b08968"/><path d="M72 62L88 52 92 62 86 74 72 74Z" fill="#b08968"/><path d="M82 52L84 40 89 52Z" fill="#b08968"/><path ${R} d="M48 34L36 42 34 68H62L58 42Z"/>`+H(48,24,8)),
+e:W(`<path ${R} d="M40 33L26 42 22 94H62L56 42Z"/>`+H(40,22)+`<rect x="56" y="44" width="22" height="6" rx="3" fill="#f1c27d"/><path d="M70 94V72Q78 64 86 72V94Z" fill="#74c0fc"/><circle cx="78" cy="60" r="6" fill="#f1c27d"/>`),
+f:W(`<g stroke="#ffc107" stroke-width="4" stroke-linecap="round">${rays}</g><path ${R} d="M50 30L36 38 32 90H68L64 38Z"/>`+H(50,20,8)),
+g:W(`<path d="M56 94V32A22 22 0 0 1 100 32V94Z" fill="#a1704a" stroke="#6d4c2f" stroke-width="2"/><path ${R} d="M30 33L16 42 14 94H46L42 42Z"/>`+H(30,22)+`<rect x="42" y="38" width="20" height="7" rx="3" fill="#f1c27d"/>`)};
+// [圖像(#開頭=自繪耶穌圖), 正確, 誤導1, 誤導2]
+const Q=[
+['🥚','雞蛋','石頭','馬鈴薯'],['🦒','長頸鹿','駱駝','羊駝'],['🍄','蘑菇','雨傘','水母'],['#a','耶穌','摩西','牧羊人'],
+['🦆','鴨子','天鵝','鵝'],['🐇','兔子','松鼠','袋鼠'],['🐧','企鵝','保齡球','瓶子'],['#b','耶穌','大衛','約翰'],
+['🍔','漢堡','安全帽','烏龜'],['🐹','倉鼠','老鼠','小熊'],['🌰','栗子','橡實','陀螺'],['#c','耶穌','彼得','漁夫'],
+['🍅','番茄','蘋果','南瓜'],['🥫','罐頭','鼓','垃圾桶'],['🦈','鯊魚','海豚','旗魚'],['#d','耶穌','約瑟','國王'],
+['🍇','葡萄','松果','草莓'],['⛺','帳篷','金字塔','小山'],['🐙','章魚','水母','烏賊'],['#e','耶穌','老師','爸爸'],
+['🍐','梨子','保溫瓶','茄子'],['🍩','甜甜圈','輪胎','救生圈'],['🏰','城堡','教堂','工廠'],['#f','耶穌','天使','牧師'],
+['🐴','馬','驢子','鹿'],['🦌','鹿','駝鹿','山羊'],['🌳','大樹','花椰菜','雲朵'],['#g','耶穌','郵差','客人'],
+['🦥','樹懶','猩猩','無尾熊'],['🧁','蛋糕','冰淇淋','火山']
+];
+const AN=['🐶','🐱','🐭','🐹','🐰','🦊','🐻','🐼','🐨','🐯','🦁','🐮','🐷','🐸','🐵','🐔','🐧','🐦','🐤','🦆','🦉','🐺','🐴','🦄','🐝'];
+const $=id=>document.getElementById(id);
+let order=[...Q.keys()],qi=0,phase=0,opts=[],cdT=null,score=Array(25).fill(0),sel=new Set();
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+
+// ---- 聲音 ----
+let ac;const A=()=>ac||(ac=new (window.AudioContext||window.webkitAudioContext)());
+function tone(f,d=.15,t='sine',v=.15,at=0){try{const c=A(),o=c.createOscillator(),g=c.createGain(),s=c.currentTime+at;o.type=t;o.frequency.value=f;g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g);g.connect(c.destination);o.start(s);o.stop(s+d)}catch(e){}}
+const MEL=[523,659,784,659,523,659,784,1047,988,784,659,784,698,659,587,523];
+let mi=0,mt=null,mon=false;
+function musicTick(){tone(MEL[mi%MEL.length],.9,'triangle',.05);mi++}
+$('music').onclick=()=>{mon=!mon;$('music').textContent='🎵 音樂:'+(mon?'開':'關');clearInterval(mt);if(mon){musicTick();mt=setInterval(musicTick,480)}};
+
+// ---- 題目 ----
+function setOrder(){order=$('mode').value==='seq'?[...Q.keys()]:shuf([...Q.keys()]);qi=0;loadQ()}
+function loadQ(){
+  clearInterval(cdT);$('cd').textContent='';phase=0;
+  const q=Q[order[qi]];opts=shuf([[q[1],1],[q[2],0],[q[3],0]]);
+  $('next').textContent=qi===29?'🏁 看成績':'下一題 ⏭ (→)';$('qno').innerHTML='第 '+(qi+1)+' / 30 題';
+  const p=$('pic');if(q[0][0]==='#')p.innerHTML=S[q[0][1]];else p.textContent=q[0];p.className='';
+  $('opts').innerHTML=opts.map(o=>'<div class="opt">'+o[0]+'</div>').join('');
+}
+function reveal(){
+  if(phase===2)return;clearInterval(cdT);$('cd').textContent='';phase=2;
+  $('pic').className='on';
+  [...$('opts').children].forEach((e,i)=>e.classList.add(opts[i][1]?'ok':'no'));
+  [523,659,784,1047].forEach((f,i)=>tone(f,.25,'triangle',.18,i*.1));
+}
+function countdown(){
+  if(phase!==0)return;phase=1;let n=10;
+  const show=()=>{const c=$('cd');c.textContent=n;c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump');tone(n<=3?880:660,.1,'square',.12)};
+  show();
+  cdT=setInterval(()=>{n--;if(n>0)show();else{clearInterval(cdT);$('cd').textContent='⏰';tone(1047,.3,'sine',.25);tone(784,.6,'sine',.25,.3);phase=0}},1000);
+}
+function go(d){const n=qi+d;if(n<0)return;if(n>29){showEnd();return}qi=n;loadQ()}
+function showEnd(){
+  const r=AN.map((a,i)=>({a,i,s:score[i]})).sort((x,y)=>y.s-x.s||x.i-y.i).slice(0,3),med=['🥇','🥈','🥉'];
+  $('ov').innerHTML='<h2>🎉 30 題全部完成!</h2>'+r.map((x,k)=>`<div class="p">${med[k]} ${x.i+1} 號 ${x.a} — ${x.s} 分</div>`).join('')+'<div style="margin-top:20px"><button style="font-size:22px;margin:4px" onclick="$(\'ov\').style.display=\'none\';setOrder()">🔄 再玩一次(題目重來)</button><button style="font-size:22px;margin:4px;background:#ced4da" onclick="$(\'ov\').style.display=\'none\'">關閉</button></div>';
+  $('ov').style.display='flex';
+  [523,659,784,1047,784,1047].forEach((f,i)=>tone(f,.3,'triangle',.2,i*.15));
+}
+$('mode').onchange=setOrder;$('cdb').onclick=countdown;$('rev').onclick=reveal;
+$('next').onclick=()=>go(1);$('prev').onclick=()=>go(-1);
+
+// ---- 計分板 ----
+function build(){
+  [['b1',0,13],['b2',13,25]].forEach(([id,s,e])=>{
+    $(id).innerHTML=AN.slice(s,e).map((a,k)=>{const i=s+k;
+      return `<div class="cell" id="c${i}" data-i="${i}"><span class="crown" style="display:none">👑</span><b>${i+1}</b><div class="tr"><span class="an" id="a${i}">${a}</span></div><div class="m"><button data-d="1">+1</button><button data-d="-1" style="background:#ced4da">-1</button></div><b id="s${i}">0</b></div>`}).join('');
+    if(id==='b2')$(id).style.gridTemplateColumns='repeat(13,1fr)';
+  });
+  document.querySelectorAll('.cell').forEach(c=>c.onclick=e=>{
+    const i=+c.dataset.i,b=e.target.closest('button');
+    if(b){add(i,+b.dataset.d);return}
+    sel.has(i)?sel.delete(i):sel.add(i);c.classList.toggle('sel')});
+}
+function add(i,d){score[i]=Math.max(0,score[i]+d);$('s'+i).textContent=score[i];
+  const h=document.querySelector('.tr').clientHeight-26;
+  $('a'+i).style.bottom=Math.min(h,score[i]*(h/12))+'px';
+  const mx=Math.max(...score);document.querySelectorAll('.crown').forEach((c,k)=>c.style.display=(mx>0&&score[k]===mx)?'':'none');
+  if(d>0)tone(880,.12,'triangle',.15)}
+$('batch').onclick=()=>{sel.forEach(i=>add(i,1));$('clr').onclick()};
+$('clr').onclick=()=>{sel.clear();document.querySelectorAll('.cell.sel').forEach(c=>c.classList.remove('sel'))};
+
+// ---- 總計時 ----
+let left=840,tt=null;
+const fmt=s=>String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+function draw(){$('timer').textContent=fmt(left);$('timer').classList.toggle('low',left<=60&&left>0)}
+$('mins').onchange=()=>{if(!tt){left=Math.max(1,+$('mins').value||14)*60;draw()}};
+$('tbtn').onclick=()=>{
+  if(tt){clearInterval(tt);tt=null;$('tbtn').textContent='▶ 繼續';return}
+  if(left<=0){left=Math.max(1,+$('mins').value||14)*60}
+  $('tbtn').textContent='⏸ 暫停';if(!mon)$('music').click();
+  tt=setInterval(()=>{left--;draw();if(left<=0){clearInterval(tt);tt=null;$('tbtn').textContent='▶ 開始';finish()}},1000);draw();
+};
+function finish(){
+  clearInterval(mt);mon=false;$('music').textContent='🎵 音樂:關';
+  const r=AN.map((a,i)=>({a,i,s:score[i]})).sort((x,y)=>y.s-x.s||x.i-y.i).slice(0,3);
+  const med=['🥇','🥈','🥉'];
+  $('ov').innerHTML='<h2>🎆 時間到!主日學小達人 🎆</h2>'+r.map((x,k)=>`<div class="p">${med[k]} ${x.i+1} 號 ${x.a} — ${x.s} 分</div>`).join('')+'<button style="margin-top:20px;font-size:22px" onclick="$(\'ov\').style.display=\'none\'">關閉</button>';
+  $('ov').style.display='flex';
+  const E=['🎆','🎉','⭐','🎊','✨','🌟'];
+  for(let k=0;k<50;k++){const s=document.createElement('span');s.className='cf';s.textContent=E[k%6];s.style.left=Math.random()*100+'vw';s.style.animationDuration=(2+Math.random()*3)+'s';s.style.animationDelay=Math.random()*2+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),7000)}
+  [523,659,784,1047,784,1047].forEach((f,i)=>tone(f,.3,'triangle',.2,i*.15));
+}
+
+// ---- 鍵盤 ----
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+  if(e.code==='Space'){e.preventDefault();countdown()}
+  else if(e.key==='Enter'){e.preventDefault();reveal()}
+  else if(e.key==='ArrowRight')go(1);else if(e.key==='ArrowLeft')go(-1);
+});
+AN.push('🐞','🐢','🦋','🐙','🐳');score=Array(30).fill(0);
+let N=25,mode='feed',rsP=null;
+const FOOD=['🍎','🍌','🍖','🥕','🍪','🍩','🍓','🧀'];
+function build(){
+  const h=Math.ceil(N/2);
+  [['b1',0,h],['b2',h,N]].forEach(([id,s,e])=>{
+    const b=$(id);b.style.gridTemplateColumns='repeat('+h+',1fr)';
+    b.innerHTML=AN.slice(s,e).map((a,k)=>{const i=s+k;return `<div class="k" id="c${i}" data-i="${i}"><span class="crown">👑</span><b class="no">${i+1}</b><div class="ar" id="r${i}"><span class="an" id="a${i}">${a}</span><button class="poo" data-p="${i}">💩</button></div><b class="sc" id="s${i}">0</b></div>`}).join('');
+  });
+  document.querySelectorAll('.k').forEach(c=>c.onclick=()=>tap(+c.dataset.i));
+  document.querySelectorAll('.poo').forEach(b=>b.onclick=e=>{e.stopPropagation();poop(+b.dataset.p)});
+  for(let i=0;i<N;i++)paint(i);fit();requestAnimationFrame(fit);
+}
+function fit(){
+  const k=document.querySelector('.k');if(!k)return;
+  const px=Math.max(36,Math.min(k.clientWidth*0.95,k.clientHeight*0.85,170));
+  document.querySelectorAll('.an').forEach(a=>a.style.fontSize=px+'px');
+}
+window.addEventListener('resize',fit);
+function paint(i){
+  $('s'+i).textContent=score[i];
+  $('a'+i).style.transform='scale('+(0.5+Math.min(score[i],12)*0.0417)+')';
+  const mx=Math.max(...score.slice(0,N));
+  document.querySelectorAll('.k').forEach(k=>{k.querySelector('.crown').style.display=(mx>0&&score[+k.dataset.i]===mx)?'block':'none'});
+}
+function fx(i,t){const s=document.createElement('span');s.className='fx';s.textContent=t;$('c'+i).appendChild(s);setTimeout(()=>s.remove(),800)}
+function anim(i,c){const r=$('r'+i);r.classList.remove('chomp','shake');void r.offsetWidth;r.classList.add(c)}
+function feed(i){
+  const f=document.createElement('span');f.className='food';f.textContent=FOOD[Math.random()*FOOD.length|0];$('c'+i).appendChild(f);
+  setTimeout(()=>{score[i]++;paint(i);anim(i,'chomp');fx(i,'❤️');tone(660,.08,'square',.1);tone(990,.12,'triangle',.15,.08);f.remove()},450);
+}
+function shrink(i){if(score[i]>0){score[i]--;paint(i)}anim(i,'shake');fx(i,'💨');tone(220,.3,'sawtooth',.1)}
+function tap(i){
+  if(mode==='feed')feed(i);else if(mode==='shrink')shrink(i);
+  else{sel.has(i)?sel.delete(i):sel.add(i);$('c'+i).classList.toggle('sel')}
+}
+function poop(i){
+  if(score[i]>0){score[i]--;paint(i)}
+  anim(i,'shake');const a=$('a'+i);a.classList.add('sick');setTimeout(()=>a.classList.remove('sick'),1500);
+  fx(i,'🤢');
+  for(let k=0;k<7;k++){const s=document.createElement('span');s.className='pp';s.textContent='💩';s.style.setProperty('--dx',(Math.random()*70-35)+'px');s.style.setProperty('--dy',(30+Math.random()*50)+'px');s.style.setProperty('--r',(Math.random()*360)+'deg');s.style.animationDelay=(k*70)+'ms';$('c'+i).appendChild(s);setTimeout(()=>s.remove(),1500)}
+  tone(140,.5,'sawtooth',.12);tone(90,.4,'square',.1,.2);
+}
+function clearSel(){sel.clear();document.querySelectorAll('.k.sel').forEach(c=>c.classList.remove('sel'))}
+function setMode(m){mode=m;clearSel();$('mMulti').classList.toggle('on',m==='multi')}
+$('mMulti').onclick=()=>setMode(mode==='multi'?'feed':'multi');
+$('batch').onclick=()=>{[...sel].forEach((i,k)=>setTimeout(()=>feed(i),k*90));clearSel()};
+$('clr').onclick=clearSel;
+$('nkids').onchange=()=>{N=Math.min(30,Math.max(2,+$('nkids').value||25));$('nkids').value=N;clearSel();build()};
+function rsLabel(){$('rs').textContent='🔄 重新開始';$('rs').style.background='';rsP=null}
+$('rs').onclick=()=>{
+  if(!rsP){$('rs').textContent='⚠ 再按一次確定';$('rs').style.background='#ff6b6b';rsP=setTimeout(rsLabel,3000);return}
+  clearTimeout(rsP);rsLabel();
+  clearInterval(tt);tt=null;left=Math.max(1,+$('mins').value||14)*60;draw();$('tbtn').textContent='▶ 開始';
+  if(mon)$('music').click();
+  score.fill(0);clearSel();build();$('ov').style.display='none';setOrder();
+};
+build();loadQ();draw();
+</script>
+</body>
+</html>
